@@ -7,25 +7,25 @@ usuarios, boletas de venta y el stock del inventario.
 
 ## Stack
 
-| Componente | Versión / Detalle |
-| :--- | :--- |
-| Java | 24 |
-| Spring Boot | 4.1.1 (Web MVC, Data JPA, Validation, Security, Actuator) |
-| Base de datos | PostgreSQL en Supabase (`ddl-auto=update`) |
-| Base de pruebas | H2 en memoria |
-| Autenticación | OAuth2 Resource Server con JWT de Supabase |
-| Documentación | springdoc OpenAPI 3.1.0 + Swagger UI |
-| Utilidades | Lombok, Maven Wrapper |
+| Componente      | Versión / Detalle                                         |
+| :-------------- | :-------------------------------------------------------- |
+| Java            | 24                                                        |
+| Spring Boot     | 4.1.1 (Web MVC, Data JPA, Validation, Security, Actuator) |
+| Base de datos   | PostgreSQL en Supabase (`ddl-auto=update`)                |
+| Base de pruebas | H2 en memoria                                             |
+| Autenticación   | OAuth2 Resource Server con JWT de Supabase                |
+| Documentación   | springdoc OpenAPI 3.1.0 + Swagger UI                      |
+| Utilidades      | Lombok, Maven Wrapper                                     |
 
 ## Estado de los módulos
 
-| Módulo | Estado | Alcance |
-| :--- | :--- | :--- |
-| `categoria` | Completo | CRUD, unicidad de nombre, `409` si tiene productos asociados |
-| `producto` | Completo | CRUD, filtro por categoría y destacados, stock y stock crítico |
-| `usuario` | Completo | Perfil, cambio de rol y borrado con permisos por rol |
+| Módulo                      | Estado   | Alcance                                                          |
+| :-------------------------- | :------- | :--------------------------------------------------------------- |
+| `categoria`                 | Completo | CRUD, unicidad de nombre, `409` si tiene productos asociados     |
+| `producto`                  | Completo | CRUD, filtro por categoría y destacados, stock y stock crítico   |
+| `usuario`                   | Completo | Perfil, cambio de rol y borrado con permisos por rol             |
 | `boleta` / `detalle_boleta` | Completo | Emisión transaccional, descuento de stock y reposición al anular |
-| Seguridad | Completo | JWT de Supabase, roles `ADMINISTRADOR` / `VENDEDOR` / `CLIENTE` |
+| Seguridad                   | Completo | JWT de Supabase, roles `ADMINISTRADOR` / `VENDEDOR` / `CLIENTE`  |
 
 ## Cómo correr
 
@@ -44,20 +44,20 @@ cp .env.example .env        # en Windows: copy .env.example .env
 java -jar target/javaSpring-0.0.1-SNAPSHOT.jar
 ```
 
-| Recurso | URL |
-| :--- | :--- |
-| API | `http://localhost:8081` |
-| Swagger UI | `http://localhost:8081/swagger-ui.html` |
-| OpenAPI JSON | `http://localhost:8081/api-docs` |
-| Health | `http://localhost:8081/actuator/health` |
+| Recurso      | URL                                     |
+| :----------- | :-------------------------------------- |
+| API          | `http://localhost:8081`                 |
+| Swagger UI   | `http://localhost:8081/swagger-ui.html` |
+| OpenAPI JSON | `http://localhost:8081/api-docs`        |
+| Health       | `http://localhost:8081/actuator/health` |
 
 ### Variables de entorno
 
-| Variable | Uso |
-| :--- | :--- |
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión a PostgreSQL/Supabase |
-| `SUPABASE_URL` | Proyecto Supabase; se usa para el endpoint JWKS |
-| `SUPABASE_JWT_SECRET` | Si está definido, valida el JWT con HS256; si no, usa JWKS |
+| Variable                                                  | Uso                                                        |
+| :-------------------------------------------------------- | :--------------------------------------------------------- |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión a PostgreSQL/Supabase                             |
+| `SUPABASE_URL`                                            | Proyecto Supabase; se usa para el endpoint JWKS            |
+| `SUPABASE_JWT_SECRET`                                     | Si está definido, valida el JWT con HS256; si no, usa JWKS |
 
 El archivo `.env` se carga automáticamente (`spring.config.import`) y está en `.gitignore`.
 
@@ -67,15 +67,15 @@ Los endpoints validan el **JWT de Supabase** en cada request. El rol no viene de
 token: se busca en la tabla `usuarios` usando el `sub` (UUID) del token. Si el
 usuario no existe, se asume `CLIENTE`.
 
-| Recurso | Público | `CLIENTE` | `VENDEDOR` / `ADMINISTRADOR` |
-| :--- | :--- | :--- | :--- |
-| `GET /api/categorias/**`, `GET /api/productos/**` | ✅ | ✅ | ✅ |
-| Escritura de categorías y productos | ❌ | ❌ | ✅ |
-| `GET /api/usuarios`, `PATCH /{id}/rol`, `DELETE /{id}` | ❌ | ❌ | Solo `ADMINISTRADOR` |
-| `GET/PUT /api/usuarios/{id}`, `GET /email` | ❌ | Solo su propio perfil | Todos |
-| `GET /api/boletas`, `PATCH /{id}/estado` | ❌ | ❌ | ✅ |
-| Resto de `/api/boletas/**` | ❌ | Solo sus propias boletas | ✅ |
-| Swagger UI, `/api-docs`, `/actuator/health` | ✅ | ✅ | ✅ |
+| Recurso                                                | Público | `CLIENTE`                | `VENDEDOR` / `ADMINISTRADOR` |
+| :----------------------------------------------------- | :------ | :----------------------- | :--------------------------- |
+| `GET /api/categorias/**`, `GET /api/productos/**`      | ✅      | ✅                       | ✅                           |
+| Escritura de categorías y productos                    | ❌      | ❌                       | ✅                           |
+| `GET /api/usuarios`, `PATCH /{id}/rol`, `DELETE /{id}` | ❌      | ❌                       | Solo `ADMINISTRADOR`         |
+| `GET/PUT /api/usuarios/{id}`, `GET /email`             | ❌      | Solo su propio perfil    | Todos                        |
+| `GET /api/boletas`, `PATCH /{id}/estado`               | ❌      | ❌                       | ✅                           |
+| Resto de `/api/boletas/**`                             | ❌      | Solo sus propias boletas | ✅                           |
+| Swagger UI, `/api-docs`, `/actuator/health`            | ✅      | ✅                       | ✅                           |
 
 Sin token: `401`. Token válido sin permiso: `403`.
 
@@ -83,46 +83,46 @@ Sin token: `401`. Token válido sin permiso: `403`.
 
 ### Categorías — `/api/categorias`
 
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/categorias` | Listar todas |
-| `GET` | `/api/categorias/{id}` | Obtener por ID |
-| `POST` | `/api/categorias` | Crear |
-| `PUT` | `/api/categorias/{id}` | Actualizar |
+| Método   | Ruta                   | Descripción                         |
+| :------- | :--------------------- | :---------------------------------- |
+| `GET`    | `/api/categorias`      | Listar todas                        |
+| `GET`    | `/api/categorias/{id}` | Obtener por ID                      |
+| `POST`   | `/api/categorias`      | Crear                               |
+| `PUT`    | `/api/categorias/{id}` | Actualizar                          |
 | `DELETE` | `/api/categorias/{id}` | Eliminar (`409` si tiene productos) |
 
 ### Productos — `/api/productos`
 
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/productos` | Listar todos |
-| `GET` | `/api/productos/{id}` | Obtener por ID |
-| `GET` | `/api/productos/categoria/{categoriaId}` | Listar por categoría |
-| `GET` | `/api/productos/destacados` | Listar destacados |
-| `POST` | `/api/productos` | Crear (requiere `categoriaId`) |
-| `PUT` | `/api/productos/{id}` | Actualizar |
-| `DELETE` | `/api/productos/{id}` | Eliminar |
+| Método   | Ruta                                     | Descripción                    |
+| :------- | :--------------------------------------- | :----------------------------- |
+| `GET`    | `/api/productos`                         | Listar todos                   |
+| `GET`    | `/api/productos/{id}`                    | Obtener por ID                 |
+| `GET`    | `/api/productos/categoria/{categoriaId}` | Listar por categoría           |
+| `GET`    | `/api/productos/destacados`              | Listar destacados              |
+| `POST`   | `/api/productos`                         | Crear (requiere `categoriaId`) |
+| `PUT`    | `/api/productos/{id}`                    | Actualizar                     |
+| `DELETE` | `/api/productos/{id}`                    | Eliminar                       |
 
 ### Usuarios — `/api/usuarios`
 
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/usuarios` | Listar todos (solo admin) |
-| `GET` | `/api/usuarios/{id}` | Obtener por UUID |
-| `GET` | `/api/usuarios/email?email=...` | Obtener por email |
-| `PUT` | `/api/usuarios/{id}` | Actualizar perfil |
-| `PATCH` | `/api/usuarios/{id}/rol` | Cambiar rol (solo admin) |
-| `DELETE` | `/api/usuarios/{id}` | Eliminar (solo admin) |
+| Método   | Ruta                            | Descripción               |
+| :------- | :------------------------------ | :------------------------ |
+| `GET`    | `/api/usuarios`                 | Listar todos (solo admin) |
+| `GET`    | `/api/usuarios/{id}`            | Obtener por UUID          |
+| `GET`    | `/api/usuarios/email?email=...` | Obtener por email         |
+| `PUT`    | `/api/usuarios/{id}`            | Actualizar perfil         |
+| `PATCH`  | `/api/usuarios/{id}/rol`        | Cambiar rol (solo admin)  |
+| `DELETE` | `/api/usuarios/{id}`            | Eliminar (solo admin)     |
 
 ### Boletas — `/api/boletas`
 
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/boletas` | Listar todas, más recientes primero |
-| `GET` | `/api/boletas/{id}` | Obtener por UUID |
-| `GET` | `/api/boletas/usuario/{usuarioId}` | Historial de compras |
-| `POST` | `/api/boletas` | Emitir boleta (descuenta stock) |
-| `PATCH` | `/api/boletas/{id}/estado` | Marcar `PAGADA` o `ANULADA` |
+| Método  | Ruta                               | Descripción                         |
+| :------ | :--------------------------------- | :---------------------------------- |
+| `GET`   | `/api/boletas`                     | Listar todas, más recientes primero |
+| `GET`   | `/api/boletas/{id}`                | Obtener por UUID                    |
+| `GET`   | `/api/boletas/usuario/{usuarioId}` | Historial de compras                |
+| `POST`  | `/api/boletas`                     | Emitir boleta (descuenta stock)     |
+| `PATCH` | `/api/boletas/{id}/estado`         | Marcar `PAGADA` o `ANULADA`         |
 
 Al emitir se valida el stock, se congela el `precio_unitario` de cada producto y
 se calcula el total en una sola transacción. Anular una boleta repone el stock.
