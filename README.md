@@ -61,6 +61,10 @@ java -jar target/javaSpring-0.0.1-SNAPSHOT.jar
 
 El archivo `.env` se carga automáticamente (`spring.config.import`) y está en `.gitignore`.
 
+> **Error `Unable to determine Dialect`**: significa que no se cargó el `.env`, así que
+> `DB_PASSWORD` quedó vacío y Hibernate no pudo conectarse. Lanza el comando desde
+> `E-Commerce-BackendJava` o revisa que `.env` exista y tenga `DB_PASSWORD`.
+
 ## Autenticación y permisos
 
 Los endpoints validan el **JWT de Supabase** en cada request. El rol no viene del
