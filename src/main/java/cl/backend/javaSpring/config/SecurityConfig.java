@@ -48,6 +48,9 @@ public class SecurityConfig {
     @Value("${supabase.jwt-secret:}")
     private String jwtSecret;
 
+    @Value("${app.cors.origenes:http://localhost:5173}")
+    private List<String> origenesPermitidos;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
@@ -109,7 +112,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedOrigins(origenesPermitidos);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Authorization", "WWW-Authenticate"));
