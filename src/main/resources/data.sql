@@ -1,11 +1,9 @@
 -- Datos iniciales del catalogo. Cada sentencia termina en @@.
 -- Idempotente: on conflict evita duplicados si ya existen.
-
 insert into public.categorias (nombre, descripcion) values ('Empanadas', null) on conflict (nombre) do nothing@@
 insert into public.categorias (nombre, descripcion) values ('Platos Típicos', null) on conflict (nombre) do nothing@@
 insert into public.categorias (nombre, descripcion) values ('Postres', null) on conflict (nombre) do nothing@@
 insert into public.categorias (nombre, descripcion) values ('Bebidas', null) on conflict (nombre) do nothing@@
-
 insert into public.productos (codigo, nombre, descripcion, precio, stock, stock_critico, categoria_id, imagen_url, destacado, created_at) select 'COM-002', 'Completo dinámico', 'Palta, tomate, chucrut y salsa americana.', 5490, 35, 10, c.id, 'https://tofuu.getjusto.com/orioneat-local/resized2/2osJRxkLXDzA4Skej-512-x.webp', false, now() from public.categorias c where c.nombre = 'Platos Típicos' on conflict (codigo) do nothing@@
 insert into public.productos (codigo, nombre, descripcion, precio, stock, stock_critico, categoria_id, imagen_url, destacado, created_at) select 'EMP-001', 'Empanada de Pino', 'La empanada de pino es el plato típico más tradicional de Chile, consistente en una masa de harina de trigo rellena de un guiso de carne de vacuno y cebolla (conocido como "pino"), acompañado de huevo duro, aceituna negra y, opcionalmente, pasas.', 3500, 100, 20, c.id, 'https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480_1_5x/img/recipe/ras/Assets/e890c4c39a6e1f2bd332d1b56b116f2a/Derivates/834218d1779b4df42bed21cd90d26f8427c4c270.jpg', true, now() from public.categorias c where c.nombre = 'Empanadas' on conflict (codigo) do nothing@@
 insert into public.productos (codigo, nombre, descripcion, precio, stock, stock_critico, categoria_id, imagen_url, destacado, created_at) select 'PAS-001', 'Pastel de Choclo', 'Clásico pastel horneado en paila de greda, hecho a base de una pasta suave de choclo fresco y albahaca, sobre un abundante pino de vacuno, presa de pollo, huevo duro, aceitunas y pasas.', 8500, 40, 8, c.id, '/assets/img/pastel-de-choclo-actualizado.jpeg', true, now() from public.categorias c where c.nombre = 'Platos Típicos' on conflict (codigo) do nothing@@
